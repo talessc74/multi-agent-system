@@ -14,6 +14,7 @@ import { resolveSimulationOwnership } from './src/lib/simulationOwnership.server
 import { registerAdminRoutes } from './admin-routes';
 import { randomUUID } from 'crypto';
 import { anonymizeText } from './src/lib/anonymizer';
+import { robotsTxt, sitemapXml, renderIndexHtml, isProductionHost, requestHost } from './seo';
 
 if (!admin.apps.length) {
   admin.initializeApp({
@@ -584,9 +585,28 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distPath = path.join(process.cwd(), "dist");
-    app.use(express.static(distPath));
+
+    // SEO: robots.txt, sitemap.xml, canonical e noindex fora do domínio de
+    // produção (o staging usa este mesmo código). Ver seo.ts.
+    app.get('/robots.txt', (req, res) => {
+      res.type('text/plain').send(robotsTxt(requestHost(req.headers)));
+    });
+    app.get('/sitemap.xml', (req, res) => {
+      if (!isProductionHost(requestHost(req.headers))) {
+        return res.status(404).type('text/plain').send('Not found');
+      }
+      res.type('application/xml').send(sitemapXml());
+    });
+    app.use((req, res, next) => {
+      if (!isProductionHost(requestHost(req.headers))) res.setHeader('X-Robots-Tag', 'noindex');
+      next();
+    });
+
+    // index: false — "/" também passa pelo renderIndexHtml abaixo.
+    app.use(express.static(distPath, { index: false }));
+    const indexHtml = fs.readFileSync(path.join(distPath, "index.html"), "utf8");
     app.get("*", (req, res) => {
-      res.sendFile(path.join(distPath, "index.html"));
+      res.type('html').send(renderIndexHtml(indexHtml, req.path, requestHost(req.headers)));
     });
   }
 
