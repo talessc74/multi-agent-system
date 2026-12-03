@@ -32,12 +32,12 @@ describe('seo', () => {
     expect(requestHost({ 'x-forwarded-host': 'a.com, b.com' })).toBe('a.com');
   });
 
-  it('robots.txt libera produção e bloqueia staging', () => {
+  it('robots.txt libera produção e deixa o staging rastrear o noindex', () => {
     const prod = robotsTxt('eaijuridico.com.br');
     expect(prod).toContain('Allow: /');
     expect(prod).toContain('Disallow: /api/');
     expect(prod).toContain('Sitemap: https://eaijuridico.com.br/sitemap.xml');
-    expect(robotsTxt('eai.radiokactus.com')).toBe('User-agent: *\nDisallow: /\n');
+    expect(robotsTxt('eai.radiokactus.com')).toBe('User-agent: *\nAllow: /\n');
   });
 
   it('sitemap lista as páginas públicas', () => {
