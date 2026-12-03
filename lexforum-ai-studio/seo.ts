@@ -43,7 +43,11 @@ export function isPublicPath(pathname: string): boolean {
 
 export function robotsTxt(host: string | undefined): string {
   if (!isProductionHost(host)) {
-    return 'User-agent: *\nDisallow: /\n';
+    // Fora da produção (staging) o rastreio fica liberado de propósito: as
+    // páginas respondem com noindex, e o Google só lê o noindex se puder
+    // rastrear a página. Com "Disallow: /" um endereço já indexado ficava
+    // na busca ("indexada, mas bloqueada pelo robots.txt").
+    return 'User-agent: *\nAllow: /\n';
   }
   return [
     'User-agent: *',
