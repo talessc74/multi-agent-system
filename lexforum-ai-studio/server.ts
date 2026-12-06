@@ -10,6 +10,7 @@ import Stripe from 'stripe';
 import { setupSSE, sendSSE } from './sse-utils';
 import { notifySpendingCap } from './alerts';
 import { registerChatRoutes } from './chat-handler';
+import { registerTermsRoutes } from './terms-handler';
 import { resolveSimulationOwnership } from './src/lib/simulationOwnership.server';
 import { registerAdminRoutes } from './admin-routes';
 import { randomUUID } from 'crypto';
@@ -295,6 +296,7 @@ async function startServer() {
   });
 
   registerChatRoutes(app, adminDb);
+  registerTermsRoutes(app, adminDb);
   registerAdminRoutes(app, adminDb);
 
   app.use('/simulation', simulationStatus);
