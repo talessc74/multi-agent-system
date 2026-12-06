@@ -242,13 +242,19 @@ export const getSimulationById = async (simulationId: string) => {
   }
 };
 
+// As regras do Firestore não deixam o cliente alterar users/{uid}; o aceite é gravado pelo
+// servidor (POST /api/terms/accept), que registra conta, versão e hora do servidor.
 export const registrarAceiteTermos = async (uid: string): Promise<void> => {
   try {
-    const userRef = doc(db, 'users', uid);
-    await updateDoc(userRef, {
-      termosAceitosEm: serverTimestamp(),
-      termosVersao: '1.2'
+    const user = auth.currentUser;
+    if (!user || user.uid !== uid) throw new Error('Usuário não autenticado');
+    const token = await user.getIdToken();
+    const res = await fetch('/api/terms/accept', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ versao: '1.2', origem: 'web' }),
     });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
   } catch (error) {
     console.error('[registrarAceiteTermos]', error);
   }

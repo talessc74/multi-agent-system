@@ -122,26 +122,29 @@ describe('getUserAccessLevel', () => {
 // ─── registrarAceiteTermos ────────────────────────────────────────────────────
 
 describe('registrarAceiteTermos', () => {
-  it('chama updateDoc no caminho correto com os campos de aceite', async () => {
-    vi.mocked(doc).mockReturnValue(mockRef);
-    vi.mocked(updateDoc).mockResolvedValue(undefined);
+  // O cliente não pode alterar users/{uid} (regras do Firestore): o aceite vai pelo servidor.
+  it('envia o aceite ao servidor com o token do usuário', async () => {
+    const authMod = await import('../lib/firebase');
+    (authMod.auth as any).currentUser = { uid: 'uid-123', getIdToken: async () => 'tok' };
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true });
+    vi.stubGlobal('fetch', fetchMock);
 
     await registrarAceiteTermos('uid-123');
 
-    expect(doc).toHaveBeenCalledWith(expect.anything(), 'users', 'uid-123');
-    expect(updateDoc).toHaveBeenCalledWith(mockRef, {
-      termosAceitosEm: 'SERVER_TIMESTAMP',
-      termosVersao: '1.2',
-    });
+    expect(fetchMock).toHaveBeenCalledWith('/api/terms/accept', expect.objectContaining({
+      method: 'POST',
+      headers: expect.objectContaining({ Authorization: 'Bearer tok' }),
+      body: JSON.stringify({ versao: '1.2', origem: 'web' }),
+    }));
+    expect(updateDoc).not.toHaveBeenCalled();
+    (authMod.auth as any).currentUser = null;
+    vi.unstubAllGlobals();
   });
 
-  it('resolve sem lançar erro quando updateDoc falha (comportamento atual)', async () => {
-    vi.mocked(doc).mockReturnValue(mockRef);
-    vi.mocked(updateDoc).mockRejectedValue(new Error('Firestore indisponível'));
-
-    // A função swallows o erro — documentando esse comportamento explicitamente.
-    // Se isso mudar, o teste vai quebrar e o time será notificado.
+  it('resolve sem lançar erro quando o servidor falha ou não há login', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 500 }));
     await expect(registrarAceiteTermos('uid-123')).resolves.toBeUndefined();
+    vi.unstubAllGlobals();
   });
 });
 
