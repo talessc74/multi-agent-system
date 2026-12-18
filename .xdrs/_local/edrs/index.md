@@ -41,3 +41,4 @@ Delivery pipeline and release automation decisions.
 Engineering governance and compliance mechanics.
 
 - [001-lgpd-anonymization](governance/001-lgpd-anonymization.md) — LGPD: anonymize all user data before persisting to Firestore
+- [002-file-rules](governance/002-file-rules.md) — Regras de arquivos: GitHub é a fonte oficial; trabalho e commit no clone do Mac, nunca na cópia do iCloud; nada é apagado (vai para `_arquivo`); todo trabalho termina em commit, push e relato de uma linha
