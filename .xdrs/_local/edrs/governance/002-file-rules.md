@@ -39,10 +39,11 @@ Regras de arquivos deste projeto (siga sempre):
 - Este repositório (`talessc74/multi-agent-system`) é o site eaijuridico.com.br; o app é
   `talessc74/EAI_SwiftUI`.
 - O gancho de cópia para o iCloud (`~/.local/bin/kactus-sync-codigo`, chamado por
-  `.git/hooks/post-commit` e `post-merge`, com `git config kactus.projeto` e `kactus.raiz`)
-  **ainda não está instalado** em nenhum clone deste repositório, e não há pasta `Código` do site
-  no iCloud (`Projetos/EAI?/Código` é a cópia do app). Até ser instalado, a regra 3 não se aplica
-  ao site.
+  `.git/hooks/post-commit` e `post-merge`) está instalado no clone `~/EAI_site/multi-agent-system`
+  desde 2026-12-17, com `git config kactus.projeto 'EAI?/Site'` e `kactus.raiz` apontando para
+  esse clone. A cópia fica em Projetos > EAI? > Site > Código, separada da cópia do app
+  (Projetos > EAI? > Código). Os ganchos ficam fora do git: um clone novo precisa deles
+  reinstalados.
 - Há dois clones no Mac: `~/EAI_site/multi-agent-system` (em dia com a `main`) e
   `~/multi-agent-system` (com 1 commit local fora do GitHub, 5 atrás).
 - Complementa `_local-edr-policy-002` (commits atômicos) e a autorização de deploy em
